@@ -1,0 +1,484 @@
+{
+  "scoring": "v2",
+  "merge_gap_s": 0.3,
+  "cells": {
+    "silero": {
+      "clean": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3699999999999999,
+        "latency_p95_s": 0.45049999999999973,
+        "latency_p95_uncensored_s": 0.45049999999999973,
+        "latency_censored_at_audio_end": 0
+      },
+      "pink_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.37999999999999945,
+        "latency_p95_s": 0.45049999999999973,
+        "latency_p95_uncensored_s": 0.45049999999999973,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 0.0,
+        "noise_speech_fraction": 0.0
+      },
+      "pink_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.37999999999999945,
+        "latency_p95_s": 0.45999999999999996,
+        "latency_p95_uncensored_s": 0.45999999999999996,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 0.0,
+        "noise_speech_fraction": 0.0
+      },
+      "pink_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3699999999999992,
+        "latency_p95_s": 0.4609999999999999,
+        "latency_p95_uncensored_s": 0.4609999999999999,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 0.0,
+        "noise_speech_fraction": 0.0
+      },
+      "pink_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.36499999999999977,
+        "latency_p95_s": 0.5209999999999996,
+        "latency_p95_uncensored_s": 0.5209999999999996,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 0.0,
+        "noise_speech_fraction": 0.0
+      },
+      "babble_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 0.7449999999999997,
+        "latency_censored_at_audio_end": 64,
+        "false_alarms_per_hour": 305.0,
+        "noise_speech_fraction": 0.9309166666666652
+      },
+      "babble_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3999999999999995,
+        "latency_censored_at_audio_end": 99,
+        "false_alarms_per_hour": 223.0,
+        "noise_speech_fraction": 0.952638888888888
+      },
+      "babble_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3999999999999995,
+        "latency_censored_at_audio_end": 99,
+        "false_alarms_per_hour": 141.0,
+        "noise_speech_fraction": 0.9723333333333332
+      },
+      "babble_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3999999999999995,
+        "latency_censored_at_audio_end": 99,
+        "false_alarms_per_hour": 37.0,
+        "noise_speech_fraction": 0.9931944444444448
+      }
+    },
+    "webrtc_mode2": {
+      "clean": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.4099999999999997,
+        "latency_p95_s": 0.49999999999999956,
+        "latency_p95_uncensored_s": 0.49999999999999956,
+        "latency_censored_at_audio_end": 0
+      },
+      "pink_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3700000000000001,
+        "latency_p95_s": 0.40050000000000024,
+        "latency_p95_uncensored_s": 0.40050000000000024,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 5.0,
+        "noise_speech_fraction": 0.00110000000000008
+      },
+      "pink_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.5600000000000005,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.1990000000000005,
+        "latency_censored_at_audio_end": 38,
+        "false_alarms_per_hour": 564.0,
+        "noise_speech_fraction": 0.4588666666666649
+      },
+      "pink_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 0.9434999999999997,
+        "latency_censored_at_audio_end": 88,
+        "false_alarms_per_hour": 207.0,
+        "noise_speech_fraction": 0.9048166666666662
+      },
+      "pink_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": null,
+        "latency_censored_at_audio_end": 100,
+        "false_alarms_per_hour": 1.0,
+        "noise_speech_fraction": 1.0
+      },
+      "babble_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3245,
+        "latency_censored_at_audio_end": 80,
+        "false_alarms_per_hour": 136.0,
+        "noise_speech_fraction": 0.9831249999999999
+      },
+      "babble_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3034999999999999,
+        "latency_censored_at_audio_end": 96,
+        "false_alarms_per_hour": 27.0,
+        "noise_speech_fraction": 0.9963083333333334
+      },
+      "babble_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3119999999999998,
+        "latency_censored_at_audio_end": 97,
+        "false_alarms_per_hour": 25.0,
+        "noise_speech_fraction": 0.9965999999999999
+      },
+      "babble_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3899999999999997,
+        "latency_censored_at_audio_end": 99,
+        "false_alarms_per_hour": 18.0,
+        "noise_speech_fraction": 0.9977
+      }
+    },
+    "webrtc_mode3": {
+      "clean": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3900000000000001,
+        "latency_p95_s": 0.41999999999999993,
+        "latency_p95_uncensored_s": 0.41999999999999993,
+        "latency_censored_at_audio_end": 0
+      },
+      "pink_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3699999999999999,
+        "latency_p95_s": 0.3999999999999999,
+        "latency_p95_uncensored_s": 0.3999999999999999,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 0.0,
+        "noise_speech_fraction": 7.499999999995451e-05
+      },
+      "pink_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.5600000000000005,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.1990000000000005,
+        "latency_censored_at_audio_end": 38,
+        "false_alarms_per_hour": 564.0,
+        "noise_speech_fraction": 0.4588666666666649
+      },
+      "pink_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 0.9434999999999997,
+        "latency_censored_at_audio_end": 88,
+        "false_alarms_per_hour": 207.0,
+        "noise_speech_fraction": 0.9047916666666663
+      },
+      "pink_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": null,
+        "latency_censored_at_audio_end": 100,
+        "false_alarms_per_hour": 1.0,
+        "noise_speech_fraction": 1.0
+      },
+      "babble_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.41999999999999993,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.228999999999998,
+        "latency_censored_at_audio_end": 21,
+        "false_alarms_per_hour": 622.0,
+        "noise_speech_fraction": 0.368224999999999
+      },
+      "babble_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.4685000000000006,
+        "latency_censored_at_audio_end": 90,
+        "false_alarms_per_hour": 486.0,
+        "noise_speech_fraction": 0.8878999999999962
+      },
+      "babble_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.3119999999999998,
+        "latency_censored_at_audio_end": 97,
+        "false_alarms_per_hour": 33.0,
+        "noise_speech_fraction": 0.9955166666666665
+      },
+      "babble_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.4620000000000002,
+        "latency_censored_at_audio_end": 97,
+        "false_alarms_per_hour": 25.0,
+        "noise_speech_fraction": 0.9964
+      }
+    },
+    "ten_vad": {
+      "clean": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.35299999999999976,
+        "latency_p95_s": 0.45900000000000013,
+        "latency_p95_uncensored_s": 0.45900000000000013,
+        "latency_censored_at_audio_end": 0
+      },
+      "pink_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.33899999999999997,
+        "latency_p95_s": 0.4442999999999999,
+        "latency_p95_uncensored_s": 0.4442999999999999,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 2.0,
+        "noise_speech_fraction": 0.0018533333333340736
+      },
+      "pink_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3510000000000002,
+        "latency_p95_s": 0.7728999999999997,
+        "latency_p95_uncensored_s": 0.7728999999999997,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 2.0,
+        "noise_speech_fraction": 0.002448888888889514
+      },
+      "pink_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.3340000000000001,
+        "latency_p95_s": 0.6201000000000001,
+        "latency_p95_uncensored_s": 0.6201000000000001,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 7.0,
+        "noise_speech_fraction": 0.0026488888888898748
+      },
+      "pink_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": 0.34599999999999964,
+        "latency_p95_s": 0.5161,
+        "latency_p95_uncensored_s": 0.5161,
+        "latency_censored_at_audio_end": 0,
+        "false_alarms_per_hour": 10.0,
+        "noise_speech_fraction": 0.002186666666667509
+      },
+      "babble_20db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.1392000000000002,
+        "latency_censored_at_audio_end": 91,
+        "false_alarms_per_hour": 26.0,
+        "noise_speech_fraction": 0.9967644444444445
+      },
+      "babble_10db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.4438000000000002,
+        "latency_censored_at_audio_end": 97,
+        "false_alarms_per_hour": 25.0,
+        "noise_speech_fraction": 0.9969422222222222
+      },
+      "babble_5db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.4387000000000003,
+        "latency_censored_at_audio_end": 96,
+        "false_alarms_per_hour": 25.0,
+        "noise_speech_fraction": 0.9969155555555554
+      },
+      "babble_0db": {
+        "n": 100,
+        "misses": 0,
+        "miss_rate": 0.0,
+        "miss_wilson_ub": 0.03699480747600191,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "latency_p95_uncensored_s": 1.4387000000000003,
+        "latency_censored_at_audio_end": 96,
+        "false_alarms_per_hour": 24.0,
+        "noise_speech_fraction": 0.9970400000000001
+      }
+    }
+  },
+  "gate": {
+    "cell": "pink_5db",
+    "passing_vads": [
+      "silero",
+      "ten_vad"
+    ],
+    "verdict": "PASS"
+  },
+  "speed": {
+    "silero": {
+      "cpu_s_per_audio_s": 0.03863550008309985,
+      "audio_s": 34161.547499999884
+    },
+    "webrtc_mode2": {
+      "cpu_s_per_audio_s": 9.009671780695363e-05,
+      "audio_s": 34161.547499999884
+    },
+    "webrtc_mode3": {
+      "cpu_s_per_audio_s": 8.32441334742939e-05,
+      "audio_s": 34161.547499999884
+    },
+    "ten_vad": {
+      "cpu_s_per_audio_s": 0.003299380923029699,
+      "audio_s": 34161.547499999884
+    }
+  },
+  "meta": {
+    "date": "2026-12-10 17:14 +0000",
+    "wall_s": 1447.5252227783203,
+    "machine": "Apple M4, Docker python:3.11-slim, 2 CPUs",
+    "versions": {
+      "silero-vad": "6.3",
+      "webrtcvad-wheels": "2.0.14.post1",
+      "torch": "2.15.0+cpu",
+      "numpy": "2.4.6",
+      "ten-vad": "1.0.6.10"
+    },
+    "seed": 20261209,
+    "n_sentences": 100,
+    "torch_threads": 1,
+    "ten_vad": {
+      "hop": 256,
+      "threshold": 0.5,
+      "end_silence_ms": 300
+    }
+  }
+}

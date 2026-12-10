@@ -1,0 +1,143 @@
+{
+  "cell": "pink_5db",
+  "n": 100,
+  "note": "Two runs on the same 100 sentences; the label condition was rerun in each and gave the same 105/1013 errors. Thresholds fixed before the runs: delta <= 1 pp close to label, > 3 pp worse.",
+  "runs": [
+    {
+      "conditions": {
+        "label": {
+          "wer": 0.10365251727541955,
+          "errors": 105,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 276.2100000000001
+        },
+        "silero": {
+          "wer": 0.10365251727541955,
+          "errors": 105,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 264.3,
+          "delta_pp": 0.0,
+          "delta_ci95_pp": [
+            -1.3639051765357224,
+            1.414316400345726
+          ]
+        },
+        "ten_vad": {
+          "wer": 0.13030602171767028,
+          "errors": 132,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 256.976,
+          "delta_pp": 2.665350444225073,
+          "delta_ci95_pp": [
+            1.0985729796804715,
+            4.3888027896164274
+          ]
+        },
+        "webrtc_mode2": {
+          "wer": 0.0947680157946693,
+          "errors": 96,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 457.4699999999999,
+          "delta_pp": -0.8884501480750249,
+          "delta_ci95_pp": [
+            -2.371717781077026,
+            0.5923588004113032
+          ]
+        }
+      },
+      "meta": {
+        "date": "2026-12-11 00:37 +0700",
+        "wall_s": 1150.3371620178223,
+        "machine": "Apple M4, native venv, 2 torch threads",
+        "torch_threads": 2,
+        "model": "vinai/PhoWhisper-small",
+        "decode": {
+          "language": "vi",
+          "task": "transcribe"
+        },
+        "versions": {
+          "transformers": "4.57.6",
+          "torch": "2.15.0",
+          "numpy": "2.5.5"
+        },
+        "segments_meta_date": "2026-12-10 17:14 +0000",
+        "window_s": 1.0,
+        "merge_gap_s": 0.3,
+        "bootstrap": 1000,
+        "seed": 20261209
+      }
+    },
+    {
+      "conditions": {
+        "label": {
+          "wer": 0.10365251727541955,
+          "errors": 105,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 276.2100000000001
+        },
+        "ten_vad_pad300": {
+          "wer": 0.09575518262586377,
+          "errors": 97,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 330.4159999999999,
+          "delta_pp": -0.7897334649555776,
+          "delta_ci95_pp": [
+            -1.977381289784705,
+            0.3849948353333667
+          ]
+        },
+        "webrtc_mode2_nowin": {
+          "wer": 0.1016781836130306,
+          "errors": 103,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 569.88,
+          "delta_pp": -0.1974333662388944,
+          "delta_ci95_pp": [
+            -1.6022856268616406,
+            1.348845326854877
+          ]
+        },
+        "silero_nowin": {
+          "wer": 0.10365251727541955,
+          "errors": 105,
+          "ref_words": 1013,
+          "empty_cuts": 0,
+          "audio_s": 264.3,
+          "delta_pp": 0.0,
+          "delta_ci95_pp": [
+            -1.3639051765357224,
+            1.414316400345726
+          ]
+        }
+      },
+      "meta": {
+        "date": "2026-12-11 01:02 +0700",
+        "wall_s": 1306.6827309131622,
+        "machine": "Apple M4, native venv, 2 torch threads",
+        "torch_threads": 2,
+        "model": "vinai/PhoWhisper-small",
+        "decode": {
+          "language": "vi",
+          "task": "transcribe"
+        },
+        "versions": {
+          "transformers": "4.57.6",
+          "torch": "2.15.0",
+          "numpy": "2.5.5"
+        },
+        "segments_meta_date": "2026-12-10 17:14 +0000",
+        "window_s": 1.0,
+        "merge_gap_s": 0.3,
+        "bootstrap": 1000,
+        "seed": 20261209
+      }
+    }
+  ]
+}
