@@ -116,6 +116,32 @@ def paired_bootstrap(errors_a: Sequence[int], errors_b: Sequence[int], words: Se
     return vb.percentile(diffs, CI_LOW_PCT), vb.percentile(diffs, CI_HIGH_PCT)
 
 
+SPEAKER_RESAMPLES = 2000  # only ~19 clusters, so more draws than the sentence bootstrap to steady the tails
+SPEAKER_SEED = 20261211  # fixed so the published interval is reproducible
+
+
+def paired_bootstrap_by_speaker(errors_a: Sequence[int], errors_b: Sequence[int], words: Sequence[int],
+                                speakers: Sequence[str], resamples: int = SPEAKER_RESAMPLES,
+                                seed: int = SPEAKER_SEED) -> tuple[float, float]:
+    """95 % percentile interval of corpus WER(a) - WER(b), resampling whole speakers with replacement
+    (same draw for both sides), because sentences of one speaker share voice and recording."""
+    if not (len(errors_a) == len(errors_b) == len(words) == len(speakers)):
+        raise ValueError("per-sentence lists differ in length")
+    totals: dict[str, list[int]] = {}
+    for spk, ea, eb, w in zip(speakers, errors_a, errors_b, words):
+        t = totals.setdefault(spk, [0, 0, 0])
+        t[0], t[1], t[2] = t[0] + ea, t[1] + eb, t[2] + w
+    clusters = [totals[k] for k in sorted(totals)]
+    rng = random.Random(seed)
+    n = len(clusters)
+    diffs = []
+    for _ in range(resamples):
+        picks = [clusters[rng.randrange(n)] for _ in range(n)]
+        diffs.append((sum(p[0] for p in picks) - sum(p[1] for p in picks)) / sum(p[2] for p in picks))
+    diffs.sort()
+    return vb.percentile(diffs, CI_LOW_PCT), vb.percentile(diffs, CI_HIGH_PCT)
+
+
 def delta_verdict(delta_pp: float) -> str:
     if delta_pp <= CLOSE_MAX_PP:
         return "CLOSE_TO_LABEL"
@@ -141,7 +167,7 @@ def pink_items(vivos: Path, np) -> list[dict]:
         raw = np.asarray(run_asr.make_noise(enum, len(padded), run_asr.noise_seed(index, enum), []))
         unit = raw / math.sqrt(float((raw ** 2).mean()))
         noisy = (padded + unit * math.sqrt(p_speech / 10 ** (SNR_DB / 10))).astype("float32")
-        items.append({"id": utt.utterance_id, "ref": utt.transcript, "start_s": vb.LEAD_NOISE_S + start,
+        items.append({"id": utt.utterance_id, "speaker": utt.speaker, "ref": utt.transcript, "start_s": vb.LEAD_NOISE_S + start,
                       "end_s": vb.LEAD_NOISE_S + end, "audio": noisy})
     return items
 
@@ -158,7 +184,17 @@ def build_conditions(names: Sequence[str], seg: dict, items: list[dict]) -> dict
     return conditions
 
 
-def run(vivos: Path, segments_path: Path, out: Path, threads: int, names: Sequence[str]) -> dict:
+def write_per_sentence(path: Path, items: list, scores: dict) -> None:
+    """Speaker and (errors, words) per sentence for the speaker bootstrap; no text or sentence ID. Keep the
+    file under the git-ignored runs/ (VIVOS is CC BY-NC-SA; speaker IDs are not published)."""
+    data = {"speakers": [i["speaker"] for i in items],
+            "conditions": {name: [[s.errors, s.ref_words] for s in sc] for name, sc in scores.items()}}
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        json.dump(data, handle)
+
+
+def run(vivos: Path, segments_path: Path, out: Path, threads: int, names: Sequence[str],
+        per_sentence: Path | None = None) -> dict:
     import numpy as np
     import torch
     import run_asr
@@ -182,6 +218,8 @@ def run(vivos: Path, segments_path: Path, out: Path, threads: int, names: Sequen
             busy[name] += time.perf_counter() - t0
             scores[name].append(run_asr.score(item["ref"], hyp))
         print(json.dumps({"done": k + 1}), flush=True)
+    if per_sentence is not None:
+        write_per_sentence(per_sentence, items, scores)
     res = summarise(scores, conditions, busy, threads)
     res["meta"].update(date=time.strftime("%Y-%m-%d %H:%M %z"), wall_s=time.time() - t_start,
                        segments_meta_date=seg["meta"]["date"])
@@ -220,10 +258,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--conditions", nargs="+", default=list(DEFAULT_CONDITIONS),
                    help="label and/or <vad>[_pad<ms>][_nowin]")
+    p.add_argument("--per-sentence", type=Path,
+                   help="gz JSON of speaker and errors/words per sentence for vad/speaker_ci.py (keep under runs/)")
     a = p.parse_args(argv)
     for name in a.conditions:
         parse_condition(name)  # fail before the slow model load
-    res = run(a.vivos, a.segments, a.out, a.threads, a.conditions)
+    res = run(a.vivos, a.segments, a.out, a.threads, a.conditions, a.per_sentence)
     print(json.dumps({k: v.get("delta_pp") for k, v in res["conditions"].items()}))
     return 0
 

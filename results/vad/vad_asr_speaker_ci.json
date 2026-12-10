@@ -1,0 +1,158 @@
+{
+  "cell": "pink_5db",
+  "n": 100,
+  "speakers": 19,
+  "label": {
+    "errors": 105,
+    "ref_words": 1013
+  },
+  "conditions": {
+    "silero": {
+      "wer": 0.10365251727541955,
+      "errors": 105,
+      "delta_pp": 0.0,
+      "verdict": "CLOSE_TO_LABEL",
+      "ci95_sentence_pp": [
+        -1.3639051765357224,
+        1.414316400345726
+      ],
+      "ci95_speaker_pp": [
+        -1.5017201667687103,
+        1.5826306666274936
+      ],
+      "ci_excludes_zero_sentence": false,
+      "ci_excludes_zero_speaker": false
+    },
+    "ten_vad": {
+      "wer": 0.13030602171767028,
+      "errors": 132,
+      "delta_pp": 2.665350444225073,
+      "verdict": "BORDERLINE",
+      "ci95_sentence_pp": [
+        1.0985729796804715,
+        4.3888027896164274
+      ],
+      "ci95_speaker_pp": [
+        1.1659837680245844,
+        4.092402169193473
+      ],
+      "ci_excludes_zero_sentence": true,
+      "ci_excludes_zero_speaker": true
+    },
+    "webrtc_mode2": {
+      "wer": 0.0947680157946693,
+      "errors": 96,
+      "delta_pp": -0.8884501480750249,
+      "verdict": "CLOSE_TO_LABEL",
+      "ci95_sentence_pp": [
+        -2.371717781077026,
+        0.5923588004113032
+      ],
+      "ci95_speaker_pp": [
+        -2.7439024390243905,
+        0.8596399829999591
+      ],
+      "ci_excludes_zero_sentence": false,
+      "ci_excludes_zero_speaker": false
+    },
+    "ten_vad_pad300": {
+      "wer": 0.09575518262586377,
+      "errors": 97,
+      "delta_pp": -0.7897334649555776,
+      "verdict": "CLOSE_TO_LABEL",
+      "ci95_sentence_pp": [
+        -1.977381289784705,
+        0.3849948353333667
+      ],
+      "ci95_speaker_pp": [
+        -2.1391329258976315,
+        0.46215007596048013
+      ],
+      "ci_excludes_zero_sentence": false,
+      "ci_excludes_zero_speaker": false
+    },
+    "webrtc_mode2_nowin": {
+      "wer": 0.1016781836130306,
+      "errors": 103,
+      "delta_pp": -0.1974333662388944,
+      "verdict": "CLOSE_TO_LABEL",
+      "ci95_sentence_pp": [
+        -1.6022856268616406,
+        1.348845326854877
+      ],
+      "ci95_speaker_pp": [
+        -1.8163929914686727,
+        1.3159053002223873
+      ],
+      "ci_excludes_zero_sentence": false,
+      "ci_excludes_zero_speaker": false
+    },
+    "silero_nowin": {
+      "wer": 0.10365251727541955,
+      "errors": 105,
+      "delta_pp": 0.0,
+      "verdict": "CLOSE_TO_LABEL",
+      "ci95_sentence_pp": [
+        -1.3639051765357224,
+        1.414316400345726
+      ],
+      "ci95_speaker_pp": [
+        -1.5017201667687103,
+        1.5826306666274936
+      ],
+      "ci_excludes_zero_sentence": false,
+      "ci_excludes_zero_speaker": false
+    }
+  },
+  "meta": {
+    "ci_method": "paired cluster bootstrap by speaker, percentile 95%",
+    "sentence_bootstrap": {
+      "resamples": 1000,
+      "seed": 20261209
+    },
+    "speaker_bootstrap": {
+      "resamples": 2000,
+      "seed": 20261211
+    },
+    "permutation_check": {
+      "note": "Between-speaker SD (word-weighted, points) vs the median under 500 shuffles of sentences across speakers (sentence counts kept), seed 20261211.",
+      "rows": [
+        {
+          "quantity": "label-cut WER level",
+          "sd_pp": 9.51,
+          "shuffled_median_pp": 5.74,
+          "ratio": 1.66,
+          "p": "<0.002"
+        },
+        {
+          "quantity": "silero - label",
+          "sd_pp": 3.4,
+          "shuffled_median_pp": 2.98,
+          "ratio": 1.14,
+          "p": 0.17
+        },
+        {
+          "quantity": "ten_vad - label",
+          "sd_pp": 3.18,
+          "shuffled_median_pp": 3.47,
+          "ratio": 0.92,
+          "p": 0.72
+        },
+        {
+          "quantity": "webrtc_mode2 - label",
+          "sd_pp": 3.86,
+          "shuffled_median_pp": 3.28,
+          "ratio": 1.18,
+          "p": 0.11
+        },
+        {
+          "quantity": "ten_vad_pad300 - label",
+          "sd_pp": 2.95,
+          "shuffled_median_pp": 2.5,
+          "ratio": 1.18,
+          "p": 0.09
+        }
+      ]
+    }
+  }
+}
