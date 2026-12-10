@@ -38,6 +38,11 @@
   (+2.67 points, CI +1.10..+4.39), TEN VAD with 300 ms padding 9.58 %. WER does not punish extra noise kept by a
   VAD that is always on (WebRTC 2: 9.48 %), so VAD quality needs the latency and noise-only numbers too. See
   [WER after VAD cut](#wer-after-vad-cut).
+- **Intent stage (run of 2026-12-11, Speech-MASSIVE vi-VN validation, 543 sentences, 59 intents, pink noise):**
+  intent accuracy after PhoWhisper-small falls from **74.2 % (clean) to 63.9 % (pink 5 dB)** with a fine-tuned
+  XLM-R base classifier (drop 10.3 points, CI 7.4-13.1) and from 71.8 % to 63.4 % with TF-IDF (8.5 points); ASR
+  alone already costs 12-13 points against gold text. A stronger text classifier does not absorb ASR errors. See
+  [Intent accuracy under noise](#intent-accuracy-under-noise).
 
 ## Method
 
@@ -171,6 +176,61 @@
 - **Padding has a cost:** 300 ms of end padding adds directly to end-of-speech latency (TEN VAD p95 0.62 s
   becomes about 0.92 s, above the 0.8 s criterion). Only one padding value was tried.
 
+## Intent accuracy under noise
+
+### Setup
+
+- **Chain:** spoken command -> pink noise -> PhoWhisper-small -> text intent classifier. Speech:
+  [`FBK-MT/Speech-MASSIVE`](https://huggingface.co/datasets/FBK-MT/Speech-MASSIVE) vi-VN **validation** (the test
+  split is gated); up to 10 sentences per intent, seed 20261211, giving 543 sentences over 59 intents. The sample
+  is identified only by the SHA-256 of its ID list (`ids_sha256` in the result files).
+- **Cells:** gold text (no ASR), clean audio, pink noise at 10 and 5 dB (`noise.pink_noise`, SNR over the whole
+  sentence, one seed per sentence). Decoding as in the main bench. WER per cell uses `wer.py`.
+- **Classifiers,** both trained on [MASSIVE 1.1](https://huggingface.co/datasets/AmazonScience/massive) vi-VN train
+  (11 514 sentences) and applied to text normalised by `wer.normalize_text`:
+  - **TF-IDF:** character 2-5 grams + word 1-2 grams, logistic regression (C = 10).
+  - **XLM-R base fine-tuned** (`intent/train_strong.py`): 8 epochs max on Apple MPS, lr 3e-5, batch 32, max length
+    64, warm-up 6 %, seed 20261211; the epoch is chosen on a 10 % intent-stratified split held out from train
+    (MASSIVE validation is not used because Speech-MASSIVE validation is built from the same sentences). Dev
+    accuracy peaked at epoch 6 (87.9 %); training took 2877 s.
+- **Statistics:** drops are paired bootstrap differences over sentences, 1000 resamples, 95 % percentile CI.
+  Criteria fixed before the run: gold-text accuracy >= 80 %; a noise drop "holds" if clean -> pink 5 dB is
+  >= 5 points with CI excluding 0; a classifier counts as stronger if it beats TF-IDF on gold text by >= 2 points.
+- Both classifiers score the **same ASR transcripts** (the per-cell `transcripts_sha256` values are identical in
+  both result files), so differences come from the classifier only.
+
+### Results (543 sentences)
+
+| Classifier | Gold text | Clean | Pink 10 dB | Pink 5 dB | Drop clean -> 5 dB (95 % CI) | ASR cost gold - clean (95 % CI) |
+|---|---:|---:|---:|---:|---|---|
+| TF-IDF + logistic regression | 83.8 % | 71.8 % | 68.7 % | 63.4 % | 8.5 pt (5.5-11.4) | 12.0 pt (9.2-14.9) |
+| XLM-R base fine-tuned | 87.1 % | 74.2 % | 69.6 % | 63.9 % | 10.3 pt (7.4-13.1) | 12.9 pt (9.9-15.7) |
+
+| Cell | ASR WER | Drop clean -> 10 dB, TF-IDF | Drop clean -> 10 dB, XLM-R |
+|---|---:|---|---|
+| clean | 14.9 % | - | - |
+| pink 10 dB | 18.6 % | 3.1 pt (0.9-5.3) | 4.6 pt (2.2-7.0) |
+| pink 5 dB | 23.5 % | - | - |
+
+- **Conclusion:** XLM-R gains 3.3 points on gold text but loses as much or more under noise, so at pink 5 dB the two
+  classifiers are within 0.6 points. A stronger text classifier does not absorb ASR errors; the noise drop passes
+  the fixed criterion with both. Most of the loss is already present on clean audio (ASR cost 12-13 points).
+- **Reference:** the MASSIVE paper (FitzGerald et al., [arXiv 2204.08582](https://arxiv.org/abs/2204.08582), 04/2022)
+  reports XLM-R Full intent accuracy **86.3 +/- 1.2** for vi-VN. It is not directly comparable: that number is on
+  the MASSIVE test split with multilingual joint training; ours is one monolingual vi-VN run on 543 Speech-MASSIVE
+  validation sentences. It only shows our gold-text baseline is in the expected range.
+- Aggregates (accuracy per scenario, all CIs, training log per epoch, package versions):
+  [`results/intent/results_tfidf.json`](results/intent/results_tfidf.json) (TF-IDF run, ASR included) and
+  [`results/intent/results_xlmr.json`](results/intent/results_xlmr.json) (both classifiers on cached
+  transcripts; keys named `week2_*` hold the stronger-classifier rule and verdict).
+
+### Limitations
+
+- One seed, one training run and one ASR run per cell; seed-to-seed spread is not measured.
+- Validation subset (the test split is gated), 543 sentences; scenario-level numbers rest on few sentences.
+- Read speech by adults, pink noise only (no babble, no real rooms), no children's voices.
+- Clean-audio WER (14.9 %) is much higher than on VIVOS (6.3 %); the reason is not established.
+
 ## Reproduce
 
 ```sh
@@ -188,7 +248,7 @@ env/bin/python run_asr.py run --vivos data/vivos --selection selection.json --ou
 - Determinism: the 2026-12-11 rerun of one cell on CPU matched exactly. Other hardware, `mps`/`cuda` or other
   package versions may change results slightly; not tested.
 - Unit tests use the standard library only and a fake recogniser:
-  `python -I -m unittest discover -s tests -v` (18 tests).
+  `python -I -m unittest discover -s tests -v` (24 tests).
 
 VAD stage (about 25 min on 2 CPUs for collect, 20 min per `vad_asr.py` run on 2 threads):
 
@@ -204,6 +264,26 @@ env/bin/python vad/vad_asr.py ... --conditions label ten_vad_pad300 webrtc_mode2
 - The published VAD run used Docker `python:3.11-slim` on 2 CPUs with Linux aarch64 wheels; `vad_asr.py` ran
   natively on macOS with the ASR versions above.
 
+Intent stage (Speech-MASSIVE and MASSIVE parquet files from Hugging Face, no token needed; the published run took
+about 36 min for ASR on 3 threads and 48 min for XLM-R fine-tuning on MPS):
+
+```sh
+mkdir -p data/intent && cd data/intent
+HF=https://huggingface.co/datasets
+for i in 0 1; do curl -fL -o sm-val-$i.parquet $HF/FBK-MT/Speech-MASSIVE/resolve/main/vi-VN/validation-0000$i-of-00002.parquet; done
+curl -fL -o massive-train.parquet "$HF/AmazonScience/massive/resolve/refs%2Fconvert%2Fparquet/vi-VN/train/0000.parquet"
+cd ../..
+env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/results_tfidf.json \
+  --transcripts runs/intent/transcripts.json                     # ASR + TF-IDF
+env/bin/python intent/train_strong.py --train data/intent/massive-train.parquet --out runs/intent/xlmr
+env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/results_xlmr.json \
+  --transcripts runs/intent/transcripts.json --classifiers tfidf,xlmr --xlmr-dir runs/intent/xlmr
+```
+
+- `transcripts.json` holds per-sentence ASR text of Speech-MASSIVE (CC BY-NC-SA 4.0); keep it under the
+  git-ignored `runs/` and do not republish it. The result files hold aggregates and hashes only; `intent_bench.py`
+  refuses to write a result that contains any sentence text.
+
 ## Third-party data and models
 
 | Item | Source | Version | License | In this repo |
@@ -212,11 +292,14 @@ env/bin/python vad/vad_asr.py ... --conditions label ten_vad_pad300 webrtc_mode2
 | PhoWhisper-small | [`vinai/PhoWhisper-small`](https://huggingface.co/vinai/PhoWhisper-small) | revision `a86b604c346caf7148c37512eafe783a16420adb` | BSD-3-Clause (model card) | No. Downloaded by `transformers` at run time |
 | Silero VAD | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | `silero-vad` 6.3 | MIT | No. Installed by pip |
 | TEN VAD | [TEN-framework/ten-vad](https://github.com/TEN-framework/ten-vad) | `ten-vad` 1.0.6.10 | Apache 2.0 with additional conditions (no use that competes with Agora's offerings; use limited to your own applications), see its `LICENSE` | No. Installed by pip; check its terms before any product use |
+| Speech-MASSIVE vi-VN | [`FBK-MT/Speech-MASSIVE`](https://huggingface.co/datasets/FBK-MT/Speech-MASSIVE) | validation split | CC BY-NC-SA 4.0 (dataset card) | No. Downloaded at run time; only aggregates and an ID-list hash are published |
+| MASSIVE 1.1 vi-VN | [`AmazonScience/massive`](https://huggingface.co/datasets/AmazonScience/massive) | train split | CC BY 4.0 | No. Downloaded at run time |
+| XLM-R base | [`FacebookAI/xlm-roberta-base`](https://huggingface.co/FacebookAI/xlm-roberta-base) | as downloaded 2026-12-11 | MIT (model card) | No. Downloaded by `transformers`; the fine-tuned checkpoint is not published |
 | py-webrtcvad | [`webrtcvad-wheels`](https://pypi.org/project/webrtcvad-wheels/) | 2.0.14.post1 | MIT | No. Installed by pip |
 
-Because VIVOS is non-commercial, use these measurements for research only, and do not train commercial models on it.
+Because VIVOS and Speech-MASSIVE are non-commercial, use these measurements for research only, and do not train commercial models on it.
 
 ## License
 
-Code: MIT, see [LICENSE](LICENSE). The aggregate result file is released under the same terms; it contains no
-VIVOS audio or text. Third-party data, models and VAD packages keep their own licenses above.
+Code: MIT, see [LICENSE](LICENSE). The aggregate result files are released under the same terms; it contains no
+VIVOS or Speech-MASSIVE audio or text. Third-party data, models and VAD packages keep their own licenses above.

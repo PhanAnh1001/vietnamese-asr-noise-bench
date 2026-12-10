@@ -9,3 +9,6 @@ silero-vad==6.3
 webrtcvad-wheels==2.0.14.post1
 ten-vad==1.0.6.10
 matplotlib  # plot only; version not recorded
+# Intent stage, versions of the 2026-12-11 run (Python 3.12.13, macOS arm64).
+scikit-learn==1.10.0
+pyarrow==26.0.1

@@ -1,0 +1,338 @@
+{
+  "question": "intent accuracy after PhoWhisper-small ASR under pink noise, Speech-MASSIVE vi-VN validation",
+  "n_sentences": 543,
+  "n_intents": 59,
+  "sample": {
+    "seed": 20261211,
+    "per_intent_cap": 10,
+    "ids_sha256": "0a162f52ff576c2c5526a872aec6cfbf1488e928b2b3514916611bb2e9324506"
+  },
+  "asr": {
+    "model": "vinai/PhoWhisper-small",
+    "decode": {
+      "language": "vi",
+      "task": "transcribe"
+    },
+    "threads": 3
+  },
+  "classifiers": {
+    "tfidf": {
+      "baseline_gold_text": {
+        "intent_accuracy": 0.8379,
+        "by_scenario": {
+          "alarm": 0.8,
+          "audio": 0.9286,
+          "calendar": 0.9333,
+          "cooking": 0.6667,
+          "datetime": 0.8947,
+          "email": 0.8857,
+          "general": 0.7273,
+          "iot": 0.8571,
+          "lists": 0.8333,
+          "music": 0.6667,
+          "news": 0.9,
+          "play": 0.88,
+          "qa": 0.78,
+          "recommendation": 0.6667,
+          "social": 0.85,
+          "takeaway": 0.9,
+          "transport": 0.95,
+          "weather": 0.9
+        }
+      },
+      "asr_cost_gold_minus_clean": {
+        "points": 0.1197,
+        "ci95": [
+          0.0921,
+          0.1492
+        ]
+      },
+      "cells": {
+        "clean": {
+          "snr_db": null,
+          "intent_accuracy": 0.7182,
+          "wer": 0.1488,
+          "by_scenario": {
+            "alarm": 0.6667,
+            "audio": 0.7143,
+            "calendar": 0.8333,
+            "cooking": 0.6667,
+            "datetime": 0.8421,
+            "email": 0.8286,
+            "general": 0.6818,
+            "iot": 0.6753,
+            "lists": 0.6667,
+            "music": 0.5,
+            "news": 0.8,
+            "play": 0.68,
+            "qa": 0.64,
+            "recommendation": 0.6,
+            "social": 0.75,
+            "takeaway": 0.85,
+            "transport": 0.925,
+            "weather": 0.9
+          },
+          "transcripts_sha256": "9ec44489f0069960e9bdd582f95751914a165365ceadaee097829ad991411487"
+        },
+        "pink_10db": {
+          "snr_db": 10,
+          "intent_accuracy": 0.6869,
+          "wer": 0.1858,
+          "by_scenario": {
+            "alarm": 0.5667,
+            "audio": 0.7143,
+            "calendar": 0.7667,
+            "cooking": 0.6667,
+            "datetime": 0.8421,
+            "email": 0.8,
+            "general": 0.6364,
+            "iot": 0.6364,
+            "lists": 0.6333,
+            "music": 0.5,
+            "news": 0.8,
+            "play": 0.66,
+            "qa": 0.64,
+            "recommendation": 0.6333,
+            "social": 0.55,
+            "takeaway": 0.8,
+            "transport": 0.925,
+            "weather": 0.8
+          },
+          "transcripts_sha256": "92ea6a2cf9845cf7ef5e6fb255a050bde7678e3b2d2ebdbe8ed3d4fc624ac7cc",
+          "drop_vs_clean": {
+            "points": 0.0313,
+            "ci95": [
+              0.0092,
+              0.0534
+            ]
+          }
+        },
+        "pink_5db": {
+          "snr_db": 5,
+          "intent_accuracy": 0.6335,
+          "wer": 0.2353,
+          "by_scenario": {
+            "alarm": 0.5333,
+            "audio": 0.6071,
+            "calendar": 0.7,
+            "cooking": 0.5,
+            "datetime": 0.7895,
+            "email": 0.7143,
+            "general": 0.5909,
+            "iot": 0.5844,
+            "lists": 0.6333,
+            "music": 0.5667,
+            "news": 0.6,
+            "play": 0.64,
+            "qa": 0.62,
+            "recommendation": 0.5333,
+            "social": 0.45,
+            "takeaway": 0.75,
+            "transport": 0.825,
+            "weather": 0.8
+          },
+          "transcripts_sha256": "158f5fb779a9e17dc810a77e1c99c8ea97f970294a6f6bdd33f32f38a7d63b12",
+          "drop_vs_clean": {
+            "points": 0.0847,
+            "ci95": [
+              0.0552,
+              0.1142
+            ]
+          }
+        }
+      },
+      "verdict": "pass_drop_ge_5pt_ci_excludes_0",
+      "classifier": {
+        "kind": "tfidf_char_wb_2_5+word_1_2+logreg",
+        "C": 10.0,
+        "train": "MASSIVE 1.1 vi-VN train (CC BY 4.0)"
+      }
+    },
+    "xlmr": {
+      "baseline_gold_text": {
+        "intent_accuracy": 0.8711,
+        "by_scenario": {
+          "alarm": 0.8667,
+          "audio": 0.9286,
+          "calendar": 0.9,
+          "cooking": 0.6667,
+          "datetime": 0.9474,
+          "email": 0.8857,
+          "general": 0.6818,
+          "iot": 0.8571,
+          "lists": 0.8333,
+          "music": 0.8,
+          "news": 1.0,
+          "play": 0.88,
+          "qa": 0.9,
+          "recommendation": 0.8333,
+          "social": 0.85,
+          "takeaway": 0.85,
+          "transport": 0.975,
+          "weather": 1.0
+        }
+      },
+      "asr_cost_gold_minus_clean": {
+        "points": 0.1289,
+        "ci95": [
+          0.0994,
+          0.1566
+        ]
+      },
+      "cells": {
+        "clean": {
+          "snr_db": null,
+          "intent_accuracy": 0.7422,
+          "wer": 0.1488,
+          "by_scenario": {
+            "alarm": 0.7,
+            "audio": 0.6786,
+            "calendar": 0.7667,
+            "cooking": 0.5833,
+            "datetime": 0.8421,
+            "email": 0.8286,
+            "general": 0.6364,
+            "iot": 0.7532,
+            "lists": 0.7333,
+            "music": 0.6333,
+            "news": 0.8,
+            "play": 0.66,
+            "qa": 0.72,
+            "recommendation": 0.7333,
+            "social": 0.8,
+            "takeaway": 0.75,
+            "transport": 0.925,
+            "weather": 0.8
+          },
+          "transcripts_sha256": "9ec44489f0069960e9bdd582f95751914a165365ceadaee097829ad991411487"
+        },
+        "pink_10db": {
+          "snr_db": 10,
+          "intent_accuracy": 0.6961,
+          "wer": 0.1858,
+          "by_scenario": {
+            "alarm": 0.6,
+            "audio": 0.75,
+            "calendar": 0.7667,
+            "cooking": 0.5,
+            "datetime": 0.8421,
+            "email": 0.7429,
+            "general": 0.5455,
+            "iot": 0.6753,
+            "lists": 0.7,
+            "music": 0.6333,
+            "news": 0.7,
+            "play": 0.58,
+            "qa": 0.7,
+            "recommendation": 0.7,
+            "social": 0.6,
+            "takeaway": 0.75,
+            "transport": 0.925,
+            "weather": 0.8
+          },
+          "transcripts_sha256": "92ea6a2cf9845cf7ef5e6fb255a050bde7678e3b2d2ebdbe8ed3d4fc624ac7cc",
+          "drop_vs_clean": {
+            "points": 0.046,
+            "ci95": [
+              0.0221,
+              0.07
+            ]
+          }
+        },
+        "pink_5db": {
+          "snr_db": 5,
+          "intent_accuracy": 0.639,
+          "wer": 0.2353,
+          "by_scenario": {
+            "alarm": 0.5,
+            "audio": 0.6071,
+            "calendar": 0.6333,
+            "cooking": 0.4167,
+            "datetime": 0.8421,
+            "email": 0.6571,
+            "general": 0.5909,
+            "iot": 0.6364,
+            "lists": 0.6667,
+            "music": 0.5,
+            "news": 0.4,
+            "play": 0.62,
+            "qa": 0.64,
+            "recommendation": 0.7,
+            "social": 0.45,
+            "takeaway": 0.7,
+            "transport": 0.9,
+            "weather": 0.8
+          },
+          "transcripts_sha256": "158f5fb779a9e17dc810a77e1c99c8ea97f970294a6f6bdd33f32f38a7d63b12",
+          "drop_vs_clean": {
+            "points": 0.1031,
+            "ci95": [
+              0.0737,
+              0.1308
+            ]
+          }
+        }
+      },
+      "verdict": "pass_drop_ge_5pt_ci_excludes_0",
+      "classifier": {
+        "kind": "xlm-roberta-base fine-tuned",
+        "model": "FacebookAI/xlm-roberta-base",
+        "license": "MIT (model card, checked 2026-12-11)",
+        "train": "MASSIVE 1.1 vi-VN train 90 % (CC BY 4.0)",
+        "dev": "held-out 10% of MASSIVE vi-VN train, stratified by intent, seed 20261211",
+        "n_train": 10365,
+        "n_dev": 1149,
+        "max_epochs": 8,
+        "max_len": 64,
+        "lr": 3e-05,
+        "batch": 32,
+        "warmup_fraction": 0.06,
+        "seed": 20261211,
+        "threads": 3,
+        "device": "mps",
+        "dev_acc_per_epoch": [
+          0.6745,
+          0.8164,
+          0.8547,
+          0.8634,
+          0.8729,
+          0.879,
+          0.8703,
+          0.8764
+        ],
+        "stop_reason": "early_stop_no_gain_2_epochs",
+        "early_stop_patience": 2,
+        "train_cap_s": 6000,
+        "best_epoch": 6,
+        "train_s": 2877
+      }
+    }
+  },
+  "week2_verdict": "conclusion_holds_drop_ge_5pt_ci_excludes_0",
+  "week2_criteria": {
+    "week1_gold_acc": 0.8379,
+    "stronger_margin": 0.02,
+    "holds_min_drop": 0.05,
+    "dependent_max_drop": 0.02
+  },
+  "criteria": {
+    "baseline_min": 0.8,
+    "pass_min_drop": 0.05,
+    "robust_max_drop": 0.02,
+    "bootstrap_resamples": 1000
+  },
+  "env": {
+    "machine": "Apple M4, macOS arm64",
+    "packages": {
+      "python": "3.12.13",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "scikit-learn": "1.10.0",
+      "pyarrow": "26.0.1",
+      "soundfile": "0.14.0"
+    },
+    "commit": "unknown",
+    "transcripts_reused": true,
+    "elapsed_s": 29
+  }
+}

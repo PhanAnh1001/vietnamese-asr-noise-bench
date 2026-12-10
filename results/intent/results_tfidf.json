@@ -1,0 +1,167 @@
+{
+  "question": "intent accuracy after PhoWhisper-small ASR under pink noise, Speech-MASSIVE vi-VN validation",
+  "n_sentences": 543,
+  "n_intents": 59,
+  "sample": {
+    "seed": 20261211,
+    "per_intent_cap": 10,
+    "ids_sha256": "0a162f52ff576c2c5526a872aec6cfbf1488e928b2b3514916611bb2e9324506"
+  },
+  "classifier": {
+    "kind": "tfidf_char_wb_2_5+word_1_2+logreg",
+    "C": 10.0,
+    "train": "MASSIVE 1.1 vi-VN train (CC BY 4.0)"
+  },
+  "asr": {
+    "model": "vinai/PhoWhisper-small",
+    "decode": {
+      "language": "vi",
+      "task": "transcribe"
+    },
+    "threads": 3
+  },
+  "baseline_gold_text": {
+    "intent_accuracy": 0.8379,
+    "by_scenario": {
+      "alarm": 0.8,
+      "audio": 0.9286,
+      "calendar": 0.9333,
+      "cooking": 0.6667,
+      "datetime": 0.8947,
+      "email": 0.8857,
+      "general": 0.7273,
+      "iot": 0.8571,
+      "lists": 0.8333,
+      "music": 0.6667,
+      "news": 0.9,
+      "play": 0.88,
+      "qa": 0.78,
+      "recommendation": 0.6667,
+      "social": 0.85,
+      "takeaway": 0.9,
+      "transport": 0.95,
+      "weather": 0.9
+    }
+  },
+  "asr_cost_gold_minus_clean": {
+    "points": 0.1197,
+    "ci95": [
+      0.0921,
+      0.1492
+    ]
+  },
+  "cells": {
+    "clean": {
+      "snr_db": null,
+      "intent_accuracy": 0.7182,
+      "wer": 0.1488,
+      "by_scenario": {
+        "alarm": 0.6667,
+        "audio": 0.7143,
+        "calendar": 0.8333,
+        "cooking": 0.6667,
+        "datetime": 0.8421,
+        "email": 0.8286,
+        "general": 0.6818,
+        "iot": 0.6753,
+        "lists": 0.6667,
+        "music": 0.5,
+        "news": 0.8,
+        "play": 0.68,
+        "qa": 0.64,
+        "recommendation": 0.6,
+        "social": 0.75,
+        "takeaway": 0.85,
+        "transport": 0.925,
+        "weather": 0.9
+      },
+      "transcripts_sha256": "9ec44489f0069960e9bdd582f95751914a165365ceadaee097829ad991411487"
+    },
+    "pink_10db": {
+      "snr_db": 10,
+      "intent_accuracy": 0.6869,
+      "wer": 0.1858,
+      "by_scenario": {
+        "alarm": 0.5667,
+        "audio": 0.7143,
+        "calendar": 0.7667,
+        "cooking": 0.6667,
+        "datetime": 0.8421,
+        "email": 0.8,
+        "general": 0.6364,
+        "iot": 0.6364,
+        "lists": 0.6333,
+        "music": 0.5,
+        "news": 0.8,
+        "play": 0.66,
+        "qa": 0.64,
+        "recommendation": 0.6333,
+        "social": 0.55,
+        "takeaway": 0.8,
+        "transport": 0.925,
+        "weather": 0.8
+      },
+      "transcripts_sha256": "92ea6a2cf9845cf7ef5e6fb255a050bde7678e3b2d2ebdbe8ed3d4fc624ac7cc",
+      "drop_vs_clean": {
+        "points": 0.0313,
+        "ci95": [
+          0.0092,
+          0.0534
+        ]
+      }
+    },
+    "pink_5db": {
+      "snr_db": 5,
+      "intent_accuracy": 0.6335,
+      "wer": 0.2353,
+      "by_scenario": {
+        "alarm": 0.5333,
+        "audio": 0.6071,
+        "calendar": 0.7,
+        "cooking": 0.5,
+        "datetime": 0.7895,
+        "email": 0.7143,
+        "general": 0.5909,
+        "iot": 0.5844,
+        "lists": 0.6333,
+        "music": 0.5667,
+        "news": 0.6,
+        "play": 0.64,
+        "qa": 0.62,
+        "recommendation": 0.5333,
+        "social": 0.45,
+        "takeaway": 0.75,
+        "transport": 0.825,
+        "weather": 0.8
+      },
+      "transcripts_sha256": "158f5fb779a9e17dc810a77e1c99c8ea97f970294a6f6bdd33f32f38a7d63b12",
+      "drop_vs_clean": {
+        "points": 0.0847,
+        "ci95": [
+          0.0552,
+          0.1142
+        ]
+      }
+    }
+  },
+  "verdict": "pass_drop_ge_5pt_ci_excludes_0",
+  "criteria": {
+    "baseline_min": 0.8,
+    "pass_min_drop": 0.05,
+    "robust_max_drop": 0.02,
+    "bootstrap_resamples": 1000
+  },
+  "env": {
+    "machine": "Apple M4, macOS arm64",
+    "packages": {
+      "python": "3.12.13",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "scikit-learn": "1.10.0",
+      "pyarrow": "26.0.1",
+      "soundfile": "0.14.0"
+    },
+    "commit": "unknown",
+    "elapsed_s": 2143
+  }
+}
