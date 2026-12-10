@@ -95,6 +95,37 @@ def paired_bootstrap_diff(base: Sequence[bool], other: Sequence[bool], resamples
     return (sum(base) - sum(other)) / n, _percentile(diffs, CI_LOW_PCT), _percentile(diffs, CI_HIGH_PCT)
 
 
+SPEAKER_RESAMPLES = 2000  # only ~30 speaker clusters, so more resamples keep the percentiles stable
+
+
+def paired_bootstrap_diff_by_speaker(base: Sequence[bool], other: Sequence[bool], speakers: Sequence[str],
+                                     resamples: int = SPEAKER_RESAMPLES,
+                                     seed: int = SAMPLE_SEED) -> tuple[float, float, float]:
+    """(acc(base) - acc(other), CI low, CI high), resampling whole speakers with replacement.
+
+    Sentences of one speaker share voice and recording, so their errors correlate; a sentence bootstrap is
+    too narrow. Both cells use the same speaker draw (paired), and the same seed gives the same draws for
+    every pair of cells.
+    """
+    if not (len(base) == len(other) == len(speakers)) or not base:
+        raise ValueError("paired cells and speakers need the same non-zero length")
+    sums: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # speaker -> [sum(base - other), n sentences]
+    for b, o, spk in zip(base, other, speakers):
+        sums[spk][0] += int(b) - int(o)
+        sums[spk][1] += 1
+    clusters = [sums[spk] for spk in sorted(sums)]
+    k = len(clusters)
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(resamples):
+        picks = [clusters[rng.randrange(k)] for _ in range(k)]
+        diffs.append(sum(d for d, _ in picks) / sum(n for _, n in picks))
+    diffs.sort()
+    return ((sum(base) - sum(other)) / len(base), _percentile(diffs, CI_LOW_PCT),
+            _percentile(diffs, CI_HIGH_PCT))
+
+
+
 def verdict(baseline_acc: float, drop: float, ci_low: float, ci_high: float) -> str:
     if baseline_acc < BASELINE_MIN_ACC:
         return Verdict.STOP_BASELINE

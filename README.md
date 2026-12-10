@@ -64,8 +64,10 @@
   [WER after VAD cut](#wer-after-vad-cut).
 - **Intent stage (run of 2026-12-11, Speech-MASSIVE vi-VN validation, 543 sentences, 59 intents, pink noise):**
   intent accuracy after PhoWhisper-small falls from **74.2 % (clean) to 63.9 % (pink 5 dB)** with a fine-tuned
-  XLM-R base classifier (drop 10.3 points, CI 7.4-13.1) and from 71.8 % to 63.4 % with TF-IDF (8.5 points); ASR
-  alone already costs 12-13 points against gold text. A stronger text classifier does not absorb ASR errors. See
+  XLM-R base classifier (drop 10.3 points, speaker-level CI 7.3-13.9) and from 71.8 % to 63.4 % with TF-IDF (8.5
+  points, CI 5.1-12.3); ASR alone already costs 12-13 points against gold text. A stronger classifier (XLM-R, +3.3
+  points on gold text) does not visibly absorb ASR errors (ASR cost 12.9 vs 12.0 points), but speaker-level
+  intervals are about ±6 points wide, so a moderate difference cannot be ruled out. See
   [Intent accuracy under noise](#intent-accuracy-under-noise).
 - **Dialect x noise (run of 2026-12-11, ViMD test, 100 speakers per region, one recording each, pink noise):**
   PhoWhisper-small WER North / Central / South is **11.6 / 17.0 / 14.0 %** clean and **23.2 / 28.9 / 23.6 %** at
@@ -230,7 +232,10 @@
     64, warm-up 6 %, seed 20261211; the epoch is chosen on a 10 % intent-stratified split held out from train
     (MASSIVE validation is not used because Speech-MASSIVE validation is built from the same sentences). Dev
     accuracy peaked at epoch 6 (87.9 %); training took 2877 s.
-- **Statistics:** drops are paired bootstrap differences over sentences, 1000 resamples, 95 % percentile CI.
+- **Statistics:** drops are paired bootstrap differences, 95 % percentile CI. The primary CI resamples whole
+  speakers (28 speakers, 2-45 sentences each, 2000 resamples, `paired_bootstrap_diff_by_speaker`); the sentence
+  CI (1000 resamples) is kept for comparison only. Sentence-level intervals were too narrow because the 543
+  utterances come from only 28 speakers, whose errors correlate within a speaker.
   Criteria fixed before the run: gold-text accuracy >= 80 %; a noise drop "holds" if clean -> pink 5 dB is
   >= 5 points with CI excluding 0; a classifier counts as stronger if it beats TF-IDF on gold text by >= 2 points.
 - Both classifiers score the **same ASR transcripts** (the per-cell `transcripts_sha256` values are identical in
@@ -238,20 +243,22 @@
 
 ### Results (543 sentences)
 
-| Classifier | Gold text | Clean | Pink 10 dB | Pink 5 dB | Drop clean -> 5 dB (95 % CI) | ASR cost gold - clean (95 % CI) |
+| Classifier | Gold text | Clean | Pink 10 dB | Pink 5 dB | Drop clean -> 5 dB, speaker CI (sentence CI) | ASR cost gold - clean, speaker CI (sentence CI) |
 |---|---:|---:|---:|---:|---|---|
-| TF-IDF + logistic regression | 83.8 % | 71.8 % | 68.7 % | 63.4 % | 8.5 pt (5.5-11.4) | 12.0 pt (9.2-14.9) |
-| XLM-R base fine-tuned | 87.1 % | 74.2 % | 69.6 % | 63.9 % | 10.3 pt (7.4-13.1) | 12.9 pt (9.9-15.7) |
+| TF-IDF + logistic regression | 83.8 % | 71.8 % | 68.7 % | 63.4 % | 8.5 pt (5.1-12.3) (5.5-11.4) | 12.0 pt (7.2-17.9) (9.2-14.9) |
+| XLM-R base fine-tuned | 87.1 % | 74.2 % | 69.6 % | 63.9 % | 10.3 pt (7.3-13.9) (7.4-13.1) | 12.9 pt (7.8-20.0) (9.9-15.7) |
 
-| Cell | ASR WER | Drop clean -> 10 dB, TF-IDF | Drop clean -> 10 dB, XLM-R |
+| Cell | ASR WER | Drop clean -> 10 dB, TF-IDF, speaker CI (sentence CI) | Drop clean -> 10 dB, XLM-R, speaker CI (sentence CI) |
 |---|---:|---|---|
 | clean | 14.9 % | - | - |
-| pink 10 dB | 18.6 % | 3.1 pt (0.9-5.3) | 4.6 pt (2.2-7.0) |
+| pink 10 dB | 18.6 % | 3.1 pt (0.4-6.2) (0.9-5.3) | 4.6 pt (2.0-7.6) (2.2-7.0) |
 | pink 5 dB | 23.5 % | - | - |
 
-- **Conclusion:** XLM-R gains 3.3 points on gold text but loses as much or more under noise, so at pink 5 dB the two
-  classifiers are within 0.6 points. A stronger text classifier does not absorb ASR errors; the noise drop passes
-  the fixed criterion with both. Most of the loss is already present on clean audio (ASR cost 12-13 points).
+- **Conclusion:** at pink 5 dB the two classifiers are within 0.6 points. A stronger classifier (XLM-R, +3.3
+  points on gold text) does not visibly absorb ASR errors (ASR cost 12.9 vs 12.0 points), but speaker-level
+  intervals are about ±6 points wide, so a moderate difference cannot be ruled out. The noise drop passes the fixed
+  criterion with both classifiers under the speaker CI too (verdict `pass_drop_ge_5pt_ci_excludes_0`). Most of the
+  loss is already present on clean audio (ASR cost 12-13 points).
 - **Reference:** the MASSIVE paper (FitzGerald et al., [arXiv 2204.08582](https://arxiv.org/abs/2204.08582), 04/2022)
   reports XLM-R Full intent accuracy **86.3 +/- 1.2** for vi-VN. It is not directly comparable: that number is on
   the MASSIVE test split with multilingual joint training; ours is one monolingual vi-VN run on 543 Speech-MASSIVE
@@ -259,7 +266,9 @@
 - Aggregates (accuracy per scenario, all CIs, training log per epoch, package versions):
   [`results/intent/results_tfidf.json`](results/intent/results_tfidf.json) (TF-IDF run, ASR included) and
   [`results/intent/results_xlmr.json`](results/intent/results_xlmr.json) (both classifiers on cached
-  transcripts; keys named `week2_*` hold the stronger-classifier rule and verdict).
+  transcripts; keys named `week2_*` hold the stronger-classifier rule and verdict);
+  [`results/intent/results_speaker_ci.json`](results/intent/results_speaker_ci.json) (speaker and sentence CIs,
+  sentences per speaker, verdict under each CI).
 
 ### Limitations
 
@@ -384,11 +393,14 @@ env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/resul
 env/bin/python intent/train_strong.py --train data/intent/massive-train.parquet --out runs/intent/xlmr
 env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/results_xlmr.json \
   --transcripts runs/intent/transcripts.json --classifiers tfidf,xlmr --xlmr-dir runs/intent/xlmr
+env/bin/python intent/speaker_ci.py --data data/intent --transcripts runs/intent/transcripts.json \
+  --xlmr-dir runs/intent/xlmr --out runs/intent/results_speaker_ci.json \
+  --flags-out runs/intent/flags.json                             # speaker-level CI, no new ASR
 ```
 
 - `transcripts.json` holds per-sentence ASR text of Speech-MASSIVE (CC BY-NC-SA 4.0); keep it under the
   git-ignored `runs/` and do not republish it. The result files hold aggregates and hashes only; `intent_bench.py`
-  refuses to write a result that contains any sentence text.
+  and `speaker_ci.py` refuse to write a result that contains any sentence text.
 
 Dialect × noise stage (ViMD test parquet files from Hugging Face, no token needed; the published run took about
 90 min on 3 CPU threads):
