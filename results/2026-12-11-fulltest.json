@@ -1,0 +1,133 @@
+{
+  "run_id": "2026-12-11-fulltest",
+  "started_at": "2026-12-10T20:14:49Z",
+  "backend": "cpu",
+  "threads": 3,
+  "packages": {
+    "python": "3.12.13",
+    "transformers": "4.57.6",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "jiwer": "4.0.0"
+  },
+  "seed": 20261209,
+  "inputs_sha256": "33b2c1cb3cb59ffda08c6101b9277dec03e44092c3475aba34bb57aa66802d41",
+  "status": "ok",
+  "errors": [],
+  "machine": "Apple M4, macOS arm64, CPU 3 threads",
+  "note": "Aggregate per-cell numbers only; no VIVOS audio or text. Run with the lab version of run_fulltest.py (same cell construction and scoring as this repo). The speaker-level CI was computed afterwards from the per-sentence error and word counts with run_asr.bootstrap_ci_by_speaker. wav2vec2-base-vi-250h was trained with VIVOS, so its numbers are in-domain and serve only as a check of the scoring and of the cell order.",
+  "metrics": {
+    "test_set": "VIVOS test (all utterances)",
+    "sentence_count": 760,
+    "speaker_count": 19,
+    "bootstrap_resamples": 1000,
+    "ci_method": {
+      "ci95_low/high": "bootstrap by sentence, 1000 resamples, seed 20261209 (too narrow: sentences of one speaker are correlated)",
+      "ci95_speaker_low/high": "cluster bootstrap by speaker, percentile 95%, 2000 resamples, seed 20261211, 19 speakers"
+    },
+    "decode_options_whisper": {
+      "language": "vi",
+      "task": "transcribe"
+    },
+    "model_revisions": {
+      "vinai/PhoWhisper-small": "a86b604c346caf7148c37512eafe783a16420adb",
+      "nguyenvulebinh/wav2vec2-base-vietnamese-250h": "not recorded"
+    },
+    "results": [
+      {
+        "model": "phowhisper-small",
+        "hf_id": "vinai/PhoWhisper-small",
+        "cell": "clean",
+        "scored_utterances": 760,
+        "wer": 0.06254856254856254,
+        "ci95_low": 0.05527755933649014,
+        "ci95_high": 0.06960387545526284,
+        "ci95_speaker_low": 0.04486503434373752,
+        "ci95_speaker_high": 0.08758419830842269,
+        "errors": 483,
+        "ref_words": 7722,
+        "asr_seconds_this_session": 1091.3816014819313
+      },
+      {
+        "model": "phowhisper-small",
+        "hf_id": "vinai/PhoWhisper-small",
+        "cell": "pink_10db",
+        "scored_utterances": 760,
+        "wer": 0.07161357161357161,
+        "ci95_low": 0.06391296975452251,
+        "ci95_high": 0.07921792852376214,
+        "ci95_speaker_low": 0.05268474350118612,
+        "ci95_speaker_high": 0.09579933685953233,
+        "errors": 553,
+        "ref_words": 7722,
+        "asr_seconds_this_session": 1087.972423074767
+      },
+      {
+        "model": "phowhisper-small",
+        "hf_id": "vinai/PhoWhisper-small",
+        "cell": "babble_5db",
+        "scored_utterances": 760,
+        "wer": 0.1588966588966589,
+        "ci95_low": 0.14676726884423213,
+        "ci95_high": 0.1714630867402726,
+        "ci95_speaker_low": 0.13116398084573236,
+        "ci95_speaker_high": 0.1952559270192426,
+        "errors": 1227,
+        "ref_words": 7722,
+        "asr_seconds_this_session": 1141.5971430335194
+      },
+      {
+        "model": "wav2vec2-base-vi-250h",
+        "hf_id": "nguyenvulebinh/wav2vec2-base-vietnamese-250h",
+        "cell": "clean",
+        "scored_utterances": 760,
+        "wer": 0.10774410774410774,
+        "ci95_low": 0.09891363350390499,
+        "ci95_high": 0.11570626553466738,
+        "ci95_speaker_low": 0.08568105076125627,
+        "ci95_speaker_high": 0.1372388310053324,
+        "errors": 832,
+        "ref_words": 7722,
+        "asr_seconds_this_session": 64.98184197745286
+      },
+      {
+        "model": "wav2vec2-base-vi-250h",
+        "hf_id": "nguyenvulebinh/wav2vec2-base-vietnamese-250h",
+        "cell": "pink_10db",
+        "scored_utterances": 760,
+        "wer": 0.1247086247086247,
+        "ci95_low": 0.11546863466313774,
+        "ci95_high": 0.13375652013552636,
+        "ci95_speaker_low": 0.10387367248781085,
+        "ci95_speaker_high": 0.15231495975926465,
+        "errors": 963,
+        "ref_words": 7722,
+        "asr_seconds_this_session": 74.44070500833914
+      },
+      {
+        "model": "wav2vec2-base-vi-250h",
+        "hf_id": "nguyenvulebinh/wav2vec2-base-vietnamese-250h",
+        "cell": "babble_5db",
+        "scored_utterances": 760,
+        "wer": 0.2523957523957524,
+        "ci95_low": 0.2391146627638967,
+        "ci95_high": 0.2660971953906126,
+        "ci95_speaker_low": 0.22287999839190825,
+        "ci95_speaker_high": 0.28837589433305155,
+        "errors": 1949,
+        "ref_words": 7722,
+        "asr_seconds_this_session": 75.4856294542551
+      }
+    ],
+    "sessions": [
+      {
+        "model": "wav2vec2-base-vi-250h",
+        "wall_seconds": 264.4162596249953
+      },
+      {
+        "model": "phowhisper-small",
+        "wall_seconds": 3362.776678082999
+      }
+    ]
+  }
+}

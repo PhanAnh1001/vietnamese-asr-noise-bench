@@ -5,9 +5,32 @@
 - **Question:** how much does the word error rate (WER) of
   [`vinai/PhoWhisper-small`](https://huggingface.co/vinai/PhoWhisper-small) rise when synthetic white, pink or
   babble noise is mixed into read Vietnamese speech at 20, 10 and 5 dB SNR?
-- **Main result (run of 2026-12-09, 100 VIVOS test sentences, 1013 reference words, CPU):** at 10 dB, WER is
-  **7.7 % (white), 7.3 % (pink) and 9.1 % (babble)**; the highest upper bound of the 95 % bootstrap interval is
-  11.8 %. Babble at 5 dB is the hardest cell at **17.3 %**. Clean speech gives 6.3 %.
+- **Main result (run of 2026-12-11, full VIVOS test set: 760 sentences, 19 speakers, 7722 reference words, CPU):**
+  PhoWhisper-small WER is **6.25 % clean, 7.16 % at pink 10 dB and 15.89 % at babble 5 dB**. The 95 % interval
+  is a speaker-level (cluster) bootstrap, because sentences of one speaker are correlated; it is 2-3 times wider
+  than a sentence-level one. The clean cell agrees with the 6.33 reported by the PhoWhisper authors.
+
+  | Model | Cell | WER | 95 % CI by speaker | 95 % CI by sentence | Errors / words |
+  |---|---|---:|---|---|---:|
+  | PhoWhisper-small | clean | 6.25 % | 4.49-8.76 % | 5.53-6.96 % | 483 / 7722 |
+  | PhoWhisper-small | pink 10 dB | 7.16 % | 5.27-9.58 % | 6.39-7.92 % | 553 / 7722 |
+  | PhoWhisper-small | babble 5 dB | 15.89 % | 13.12-19.53 % | 14.68-17.15 % | 1227 / 7722 |
+  | wav2vec2-base-vi-250h (check only) | clean | 10.77 % | 8.57-13.72 % | 9.89-11.57 % | 832 / 7722 |
+  | wav2vec2-base-vi-250h (check only) | pink 10 dB | 12.47 % | 10.39-15.23 % | 11.55-13.38 % | 963 / 7722 |
+  | wav2vec2-base-vi-250h (check only) | babble 5 dB | 25.24 % | 22.29-28.84 % | 23.91-26.61 % | 1949 / 7722 |
+
+  Aggregate numbers: [`results/2026-12-11-fulltest.json`](results/2026-12-11-fulltest.json).
+- **wav2vec2 is a scoring check, not a competitor:**
+  [`nguyenvulebinh/wav2vec2-base-vietnamese-250h`](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h)
+  is CC BY-NC 4.0 and was trained with VIVOS, so its VIVOS numbers are in-domain. Its clean 10.77 % equals the
+  10.77 "without LM" on its model card (opened 2026-12-11), which shows our text normalisation and WER match the
+  published scoring. Both models keep the order clean < pink 10 dB < babble 5 dB.
+- **Stable against the 100-sentence run:** all three PhoWhisper-small cells of the full set fall inside the
+  intervals of the earlier 100-sentence run below, and the 100-sentence values (6.3 / 7.3 / 17.3 %) fall inside
+  the full-set speaker intervals. The babble 5 dB interval (13.1-19.5 %) spans 15 %.
+- **Earlier run, 10 cells (2026-12-09, 100 VIVOS test sentences, 1013 reference words, CPU; secondary numbers,
+  sentence-level CI):** at 10 dB, WER is **7.7 % (white), 7.3 % (pink) and 9.1 % (babble)**; babble at 5 dB is the
+  hardest cell at 17.3 %. Clean speech gives 6.3 %.
 
   | Noise | SNR | WER | 95 % CI | Errors / words | ASR seconds |
   |---|---|---:|---|---:|---:|
@@ -26,10 +49,11 @@
 - **Reproduction check (2026-12-11):** the pink 10 dB cell was rerun with the code in this repository on the
   same machine type and package versions. It gave 74 / 1013 errors, WER 0.07305, CI 0.05400-0.09444, identical
   to the original run to every printed digit. The selection file hash also matched.
-- **Limitations:** 100 sentences, one model size, adult read speech, synthetic noise, no children's voices, one
+- **Limitations:** 19 speakers (full set) or 100 sentences (10-cell run), one PhoWhisper size, adult read speech, synthetic noise, no children's voices, one
   run on one machine. See [Limitations](#limitations).
-- **Reproduce:** `sh scripts/fetch_vivos.sh data`, install `requirements.txt`, then `run_asr.py select` and
-  `run_asr.py run`; about 24 min on 10 CPU threads for all 10 cells. Tests: `python -m unittest discover -s tests`.
+- **Reproduce:** `sh scripts/fetch_vivos.sh data`, install `requirements.txt`, `run_asr.py select`, then
+  `run_fulltest.py` for the full set (about 56 min for PhoWhisper-small and 4.5 min for wav2vec2 on 3 CPU threads)
+  or `run_asr.py run` for the 10-cell run (about 24 min on 10 CPU threads). Tests: `python -m unittest discover -s tests`.
 - **VAD stage (run of 2026-12-10, same 100 sentences, 1 s noise before and 1.5 s after each):** at pink noise 5 dB,
   Silero VAD decides end of speech with p95 latency **0.46 s** and flags **0 %** of a noise-only hour as speech;
   TEN VAD 0.62 s and 0.26 %; WebRTC VAD mode 2 flags **90.5 %**. Under babble every VAD flags 97-99.7 %. Silero
@@ -64,7 +88,14 @@
    whitespace; tone marks are kept. WER is word-level edit distance over reference words, pooled over the corpus.
    An empty hypothesis counts every reference word as an error. The first 10 clean sentences are cross-checked with
    [`jiwer`](https://github.com/jitsi/jiwer): difference 0.0 in the published run.
-5. **Confidence interval:** 1000 bootstrap resamples of sentences with replacement, percentile 2.5-97.5, fixed seed.
+5. **Confidence interval:** percentile 2.5-97.5 of corpus WER (total errors / total words) over bootstrap resamples.
+   - **By speaker** (`run_asr.bootstrap_ci_by_speaker`, main number of the full set): the 19 test speakers are
+     resampled with replacement, 2000 times, seed `20261211`.
+   - **By sentence** (`run_asr.bootstrap_ci`): 1000 resamples of sentences, seed `20261209`. It ignores that errors
+     of one speaker are correlated, so it is too narrow; the 100-sentence tables use it.
+6. **Full set** (`run_fulltest.py`): all 760 test sentences, cells clean, pink 10 dB and babble 5 dB built exactly as
+   in `run_asr.py` (same selection file for babble sources, same seeds); both models hear the same audio. Progress
+   is checkpointed every 50 sentences and `--resume` continues an interrupted run.
 
 ## Related work
 
@@ -72,19 +103,20 @@
   [OpenReview PDF](https://openreview.net/pdf?id=qsif2awK2L);
   [project README](https://github.com/VinAIResearch/PhoWhisper), opened 2026-12-11) reports PhoWhisper-small WER
   of 6.33 on the full VIVOS test set, 11.08 on Common Voice Vietnamese and 15.93 / 32.96 on VLSP 2020 T1 / T2.
-  It reports no noise conditions. Our clean cell (6.3 % on 100 sentences) agrees with the VIVOS figure. The model
+  It reports no noise conditions. Our clean cell (6.25 % on the full test set) agrees with the VIVOS figure. The model
   card itself lists no WER numbers.
 - **wav2vec2 Vietnamese 250h**
   ([`nguyenvulebinh/wav2vec2-base-vietnamese-250h`](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h),
-  opened 2026-12-11) reports VIVOS WER 10.77 without and 6.15 with a 4-gram LM; also clean speech only.
+  opened 2026-12-11) reports VIVOS WER 10.77 without and 6.15 with a 4-gram LM; also clean speech only. Our clean
+  cell without LM gives 10.77 % too. The model was trained with VIVOS, so this is an in-domain check.
 - We did not find a published noise-vs-SNR table for Vietnamese ASR in these sources; that gap is what this bench
   fills, at small scale.
 
 ## Limitations
 
-- **100 sentences, one run, one machine:** intervals are wide (about +/- 2 points); differences between noise
-  kinds at 10 dB overlap.
-- **One model:** PhoWhisper-small only; no other sizes or models.
+- **19 speakers, one run per model, one machine:** the full-set speaker intervals are about +/- 2-4 points; the
+  10-cell run has only 100 sentences, and differences between noise kinds at 10 dB overlap there.
+- **One usable model:** PhoWhisper-small only; wav2vec2-base-vi-250h is a non-commercial, in-domain check.
 - **Adult read speech, quiet recording:** VIVOS is read speech by adults. VIVOS may be in or close to the
   PhoWhisper training distribution, so absolute numbers may be optimistic.
 - **Synthetic noise:** white, pink and babble built from four VIVOS speakers; no real TV, kitchen or street
@@ -233,6 +265,26 @@
 
 ## Reproduce
 
+Full test set (main table):
+
+```sh
+sh scripts/fetch_vivos.sh data
+python -m venv env && env/bin/pip install -r requirements.txt
+env/bin/python run_asr.py select --vivos data/vivos --out selection.json   # expect 33b2c1cb...2d41
+env/bin/python run_fulltest.py --vivos data/vivos --selection selection.json --out runs/fulltest-pho \
+  --models phowhisper-small --threads 3
+env/bin/python run_fulltest.py --vivos data/vivos --selection selection.json --out runs/fulltest-w2v \
+  --models wav2vec2-base-vi-250h --threads 3
+# interrupted? rerun the same command with --resume
+```
+
+- Output: `runs/<id>/result.json` with WER, both CIs, error and word counts per model and cell; `progress.jsonl`
+  holds per-sentence counts for `--resume`. Keep both under the git-ignored `runs/`.
+- The published file merges the two runs and was produced by the lab version of `run_fulltest.py`; the speaker CI
+  was computed afterwards from the same per-sentence counts with the same function.
+
+10-cell run on 100 sentences:
+
 ```sh
 sh scripts/fetch_vivos.sh data                 # ~1.5 GB, MD5 checked
 python -m venv env && env/bin/pip install -r requirements.txt
@@ -248,7 +300,7 @@ env/bin/python run_asr.py run --vivos data/vivos --selection selection.json --ou
 - Determinism: the 2026-12-11 rerun of one cell on CPU matched exactly. Other hardware, `mps`/`cuda` or other
   package versions may change results slightly; not tested.
 - Unit tests use the standard library only and a fake recogniser:
-  `python -I -m unittest discover -s tests -v` (24 tests).
+  `python -I -m unittest discover -s tests -v`.
 
 VAD stage (about 25 min on 2 CPUs for collect, 20 min per `vad_asr.py` run on 2 threads):
 
@@ -290,6 +342,7 @@ env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/resul
 |---|---|---|---|---|
 | VIVOS corpus | [Zenodo record 7068130](https://zenodo.org/records/7068130), DOI [10.5281/zenodo.7068130](https://doi.org/10.5281/zenodo.7068130) | 1.0, `vivos.tar.gz`, MD5 `72972a8b14050f3f11ea7c3debabd7af` | CC BY-NC-SA 4.0 (Zenodo page and `COPYING` in the archive) | No. Downloaded by `scripts/fetch_vivos.sh`; only aggregate numbers are published |
 | PhoWhisper-small | [`vinai/PhoWhisper-small`](https://huggingface.co/vinai/PhoWhisper-small) | revision `a86b604c346caf7148c37512eafe783a16420adb` | BSD-3-Clause (model card) | No. Downloaded by `transformers` at run time |
+| wav2vec2-base-vi-250h | [`nguyenvulebinh/wav2vec2-base-vietnamese-250h`](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h) | revision not recorded | CC BY-NC 4.0 (model card); trained with VIVOS | No. Downloaded by `transformers`; used only as a scoring check |
 | Silero VAD | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | `silero-vad` 6.3 | MIT | No. Installed by pip |
 | TEN VAD | [TEN-framework/ten-vad](https://github.com/TEN-framework/ten-vad) | `ten-vad` 1.0.6.10 | Apache 2.0 with additional conditions (no use that competes with Agora's offerings; use limited to your own applications), see its `LICENSE` | No. Installed by pip; check its terms before any product use |
 | Speech-MASSIVE vi-VN | [`FBK-MT/Speech-MASSIVE`](https://huggingface.co/datasets/FBK-MT/Speech-MASSIVE) | validation split | CC BY-NC-SA 4.0 (dataset card) | No. Downloaded at run time; only aggregates and an ID-list hash are published |

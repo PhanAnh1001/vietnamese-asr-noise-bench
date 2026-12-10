@@ -19,7 +19,7 @@ import wave
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Callable, Mapping, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -162,6 +162,40 @@ def bootstrap_ci(scores: Sequence[Score], resamples: int = BOOTSTRAP_RESAMPLES,
     values = sorted(corpus_wer([scores[rng.randrange(n)] for _ in range(n)]) for _ in range(resamples))
     return _percentile(values, CONFIDENCE_LOW_PCT), _percentile(values, CONFIDENCE_HIGH_PCT)
 
+
+
+# Speaker-level (cluster) bootstrap. Sentences of one speaker share voice and recording conditions, so their
+# errors are correlated and resampling sentences gives too narrow an interval. Ported from speaker_ci.py of an
+# internal lab; same algorithm and defaults.
+SPEAKER_RESAMPLES = 2000  # more than the sentence bootstrap: few clusters (19 VIVOS test speakers) make noisier percentiles
+SPEAKER_SEED = 20261211  # fixed so the published interval is reproducible
+SPEAKER_CI_METHOD = "cluster bootstrap by speaker, percentile 95%"
+
+
+def group_by_speaker(speakers: Sequence[str], scores: Sequence[Score]) -> dict[str, list[Score]]:
+    """Pair sentence scores with the speaker of the sentence at the same position."""
+    if len(speakers) != len(scores):
+        raise DatasetError(f"{len(scores)} scores for {len(speakers)} sentences")
+    grouped: dict[str, list[Score]] = {}
+    for speaker, item in zip(speakers, scores):
+        grouped.setdefault(speaker, []).append(item)
+    return grouped
+
+
+def bootstrap_ci_by_speaker(scores_by_speaker: Mapping[str, Sequence[Score]], resamples: int = SPEAKER_RESAMPLES,
+                            seed: int = SPEAKER_SEED) -> tuple[float, float]:
+    """Resample speakers with replacement; WER of one resample = total errors / total reference words."""
+    if not scores_by_speaker:
+        raise ValueError("no speakers")
+    totals = [(sum(s.errors for s in v), sum(s.ref_words for s in v)) for _, v in sorted(scores_by_speaker.items())]
+    rng = random.Random(seed)
+    n = len(totals)
+    values = []
+    for _ in range(resamples):
+        picks = [totals[rng.randrange(n)] for _ in range(n)]
+        values.append(sum(e for e, _ in picks) / sum(w for _, w in picks))
+    values.sort()
+    return _percentile(values, CONFIDENCE_LOW_PCT), _percentile(values, CONFIDENCE_HIGH_PCT)
 
 # ---------- noise ----------
 
