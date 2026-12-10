@@ -47,7 +47,7 @@ BASE_REGION = "North"
 CHECKPOINT_MIN_GAP_PT = 3.0
 WIDEN_MIN_PT = 2.0
 EQUAL_MAX_PT = 1.0
-PAPER_PHOWHISPER_BASE_GAP_PT = 9.2  # ViMD paper Table 7: Central 24.15 - North 14.96
+PAPER_PHOWHISPER_BASE_GAP_PT = 9.2  # ViMD paper Table 7, w/o fine-tuning: Central 24.15 - North 14.96
 
 
 @dataclass(frozen=True)

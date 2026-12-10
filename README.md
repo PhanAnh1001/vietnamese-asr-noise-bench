@@ -305,8 +305,9 @@
 - **Scale:** on the additive scale used by the pre-registered question, pink 5 dB adds 11.6 (North), 11.9 (Central)
   and 9.6 (South) points. On a multiplicative scale WER grows ×2.0 (North), ×1.7 (Central) and ×1.7 (South), so
   "equal" depends on the scale.
-- Checkpoint passed (+5.4 ≥ 3). The ViMD paper reports a larger Central − North gap for PhoWhisper-base
-  (Table 7: 24.15 vs 14.96, 9.2 points); model and setup differ.
+- Checkpoint passed (+5.4 ≥ 3). The ViMD paper (Table 7) reports a Central − North gap for PhoWhisper-base of
+  9.2 points without fine-tuning (24.15 vs 14.96) and 5.1 points after fine-tuning on ViMD (18.26 vs 13.20), so the
+  gap shrinks but does not close with in-domain data; model size and setup differ from this run.
 - Aggregates (region × cell WER, CIs, gaps, deltas, verdicts, run info): [`results/dialect/results.json`](results/dialect/results.json).
 
 ### Limitations
