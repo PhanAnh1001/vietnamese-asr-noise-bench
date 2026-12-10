@@ -203,7 +203,7 @@
 
 - No cut was empty. Aggregates of both runs: [`results/vad/vad_asr.json`](results/vad/vad_asr.json); speaker-level
   intervals: [`results/vad/vad_asr_speaker_ci.json`](results/vad/vad_asr_speaker_ci.json).
-- Speaker-level intervals (19 speakers) are only 6-22 % wider than sentence-level ones and no verdict changes.
+- Speaker-level intervals (19 speakers) are at most 22 % wider than sentence-level ones (TEN's interval is 11 % narrower) and no verdict changes.
   A permutation test suggests why: absolute WER varies strongly between speakers (between-speaker SD 1.66x the
   shuffled baseline), while the paired VAD-minus-label differences do not (0.92-1.18x).
 
