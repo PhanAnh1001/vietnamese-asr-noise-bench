@@ -1,0 +1,6 @@
+# Versions used for the 2026-12-09 run. The unit tests need only the standard library.
+transformers==4.57.6
+torch==2.15.0
+numpy==2.5.5
+soundfile==0.14.0
+jiwer==4.0.0

@@ -1,0 +1,148 @@
+{
+  "run_id": "2026-12-09-full",
+  "started_at": "2026-12-09T12:10:58Z",
+  "backend": "cpu",
+  "threads": 10,
+  "packages": {
+    "python": "3.12.13",
+    "transformers": "4.57.6",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "jiwer": "4.0.0"
+  },
+  "seed": 20261209,
+  "inputs_sha256": "33b2c1cb3cb59ffda08c6101b9277dec03e44092c3475aba34bb57aa66802d41",
+  "status": "ok",
+  "errors": [],
+  "machine": "Apple M4 (arm64), macOS, CPU",
+  "note": "Aggregate per-cell numbers only. Per-sentence hypotheses were removed because they reproduce VIVOS transcripts (CC BY-NC-SA 4.0).",
+  "metrics": {
+    "model": "vinai/PhoWhisper-small",
+    "decode_options": {
+      "language": "vi",
+      "task": "transcribe"
+    },
+    "utterance_count": 100,
+    "bootstrap_resamples": 1000,
+    "model_revision": "a86b604c346caf7148c37512eafe783a16420adb",
+    "cells": [
+      {
+        "cell": "clean",
+        "kind": null,
+        "snr_db": null,
+        "asr_seconds": 140.71165421186015,
+        "wer": 0.0631786771964462,
+        "ci95_low": 0.0451877446183953,
+        "ci95_high": 0.08094891027237809,
+        "errors": 64,
+        "ref_words": 1013
+      },
+      {
+        "cell": "white_20db",
+        "kind": "white",
+        "snr_db": 20,
+        "asr_seconds": 140.58255378878675,
+        "wer": 0.06515301085883514,
+        "ci95_low": 0.046259125351165276,
+        "ci95_high": 0.08602656734550337,
+        "errors": 66,
+        "ref_words": 1013
+      },
+      {
+        "cell": "white_10db",
+        "kind": "white",
+        "snr_db": 10,
+        "asr_seconds": 140.94540892145596,
+        "wer": 0.0769990128331688,
+        "ci95_low": 0.05733582892241501,
+        "ci95_high": 0.09961173687376604,
+        "errors": 78,
+        "ref_words": 1013
+      },
+      {
+        "cell": "white_5db",
+        "kind": "white",
+        "snr_db": 5,
+        "asr_seconds": 141.63433091307525,
+        "wer": 0.09871668311944719,
+        "ci95_low": 0.07664490890901669,
+        "ci95_high": 0.12115218772468268,
+        "errors": 100,
+        "ref_words": 1013
+      },
+      {
+        "cell": "pink_20db",
+        "kind": "pink",
+        "snr_db": 20,
+        "asr_seconds": 140.57785446499474,
+        "wer": 0.06811451135241856,
+        "ci95_low": 0.04892354098819388,
+        "ci95_high": 0.08750176553672316,
+        "errors": 69,
+        "ref_words": 1013
+      },
+      {
+        "cell": "pink_10db",
+        "kind": "pink",
+        "snr_db": 10,
+        "asr_seconds": 142.9505108796293,
+        "wer": 0.07305034550839092,
+        "ci95_low": 0.05399874759152216,
+        "ci95_high": 0.09444497455470738,
+        "errors": 74,
+        "ref_words": 1013
+      },
+      {
+        "cell": "pink_5db",
+        "kind": "pink",
+        "snr_db": 5,
+        "asr_seconds": 142.0052219579229,
+        "wer": 0.08390918065153011,
+        "ci95_low": 0.061773716306426585,
+        "ci95_high": 0.10739100066171604,
+        "errors": 85,
+        "ref_words": 1013
+      },
+      {
+        "cell": "babble_20db",
+        "kind": "babble",
+        "snr_db": 20,
+        "asr_seconds": 140.4615365008358,
+        "wer": 0.06219151036525173,
+        "ci95_low": 0.04325123914217009,
+        "ci95_high": 0.08147429679922405,
+        "errors": 63,
+        "ref_words": 1013
+      },
+      {
+        "cell": "babble_10db",
+        "kind": "babble",
+        "snr_db": 10,
+        "asr_seconds": 143.8867585429689,
+        "wer": 0.09081934846989141,
+        "ci95_low": 0.06659567452884285,
+        "ci95_high": 0.11844892187723122,
+        "errors": 92,
+        "ref_words": 1013
+      },
+      {
+        "cell": "babble_5db",
+        "kind": "babble",
+        "snr_db": 5,
+        "asr_seconds": 148.18607791385148,
+        "wer": 0.1727541954590326,
+        "ci95_low": 0.13765418652144318,
+        "ci95_high": 0.20907574568288856,
+        "errors": 175,
+        "ref_words": 1013
+      }
+    ],
+    "jiwer_check": {
+      "available": true,
+      "count": 10,
+      "ours": 0.08695652173913043,
+      "jiwer": 0.08695652173913043,
+      "difference": 0.0
+    }
+  }
+}
