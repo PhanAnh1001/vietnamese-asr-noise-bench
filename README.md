@@ -67,6 +67,11 @@
   XLM-R base classifier (drop 10.3 points, CI 7.4-13.1) and from 71.8 % to 63.4 % with TF-IDF (8.5 points); ASR
   alone already costs 12-13 points against gold text. A stronger text classifier does not absorb ASR errors. See
   [Intent accuracy under noise](#intent-accuracy-under-noise).
+- **Dialect x noise (run of 2026-12-11, ViMD test, 100 speakers per region, one recording each, pink noise):**
+  PhoWhisper-small WER North / Central / South is **11.6 / 17.0 / 14.0 %** clean and **23.2 / 28.9 / 23.6 %** at
+  pink 5 dB. Noise adds roughly 10–12 WER points to every region; the Central–North gap (~5–6 points) persists under
+  noise. We see no widening of the gap, but with 100 speakers per region we cannot rule out widening of up to ~3.6
+  points. See [Dialect × noise (ViMD)](#dialect--noise-vimd).
 
 ## Method
 
@@ -263,6 +268,54 @@
 - Read speech by adults, pink noise only (no babble, no real rooms), no children's voices.
 - Clean-audio WER (14.9 %) is much higher than on VIVOS (6.3 %); the reason is not established.
 
+## Dialect × noise (ViMD)
+
+### Setup
+
+- **Question:** does noise widen the WER gap between Vietnamese dialect regions? Speech:
+  [ViMD](https://huggingface.co/datasets/nguyendv02/ViMD_Dataset) test split (CC BY-NC-ND 4.0; paper
+  [arXiv 2410.03458](https://arxiv.org/abs/2410.03458)), broadcast speech by adults, no children.
+- **Sample:** per region (North, Central, South) 100 recordings, each from a different speaker, round-robin over
+  provinces, seed 0; clips over 30 s (Whisper's window) excluded. 300 recordings, 1.55 h of clean audio.
+- **Cells:** clean, pink noise at 10 and 5 dB (`noise.pink_noise`, one seed per recording, both SNRs share the noise
+  waveform). Decoding and scoring as in the main bench.
+- **Statistics:** speaker bootstrap within each region, 2000 resamples, paired across cells. The test statistic is
+  the difference-in-differences: (Central − North gap in noise) − (same gap when clean). Rules fixed before the run:
+  checkpoint = clean Central − North gap >= 3 points; "widens" = delta >= 2 points with CI excluding 0; "equal" =
+  |delta| < 1 point; otherwise "unclear".
+- Determinism: the first 10 recordings rerun on clean audio gave 10 / 10 identical hypothesis hashes.
+
+### Results (300 recordings, 100 speakers per region)
+
+| Region | Clean | Pink 10 dB | Pink 5 dB | Words |
+|---|---:|---:|---:|---:|
+| North | 11.6 % (10.3-13.1) | 16.3 % (14.3-18.4) | 23.2 % (20.5-26.0) | 6340 |
+| Central | 17.0 % (14.7-19.5) | 22.5 % (19.8-25.6) | 28.9 % (25.7-32.6) | 6224 |
+| South | 14.0 % (12.4-15.7) | 17.4 % (15.7-19.3) | 23.6 % (21.4-26.1) | 6444 |
+
+| Gap vs North | Clean gap (95 % CI) | Delta vs clean at 10 dB | Delta vs clean at 5 dB | Verdict 10 / 5 dB |
+|---|---|---|---|---|
+| Central − North | +5.4 (2.8-8.1) | +0.9 (−1.2…2.9) | +0.4 (−2.9…3.6) | equal / equal |
+| South − North | +2.4 (0.3-4.6) | −1.3 (−3.0…0.4) | −2.0 (−4.8…0.8) | unclear / unclear |
+
+- **Conclusion:** Noise adds roughly 10–12 WER points to every region; the Central–North gap (~5–6 points) persists
+  under noise. We see no widening of the gap, but with 100 speakers per region we cannot rule out widening of up to
+  ~3.6 points. The "equal" rule looks only at the point estimate, not at the CI width; an equivalence-style rule
+  (CI inside ±1 point) would need about 4 times as many speakers.
+- **Scale:** on the additive scale used by the pre-registered question, pink 5 dB adds 11.6 (North), 11.9 (Central)
+  and 9.6 (South) points. On a multiplicative scale WER grows ×2.0 (North), ×1.7 (Central) and ×1.7 (South), so
+  "equal" depends on the scale.
+- Checkpoint passed (+5.4 ≥ 3). The ViMD paper reports a larger Central − North gap for PhoWhisper-base
+  (Table 7: 24.15 vs 14.96, 9.2 points); model and setup differ.
+- Aggregates (region × cell WER, CIs, gaps, deltas, verdicts, run info): [`results/dialect/results.json`](results/dialect/results.json).
+
+### Limitations
+
+- Broadcast speech by adults, no children's voices; pink noise only, one seed, one run.
+- ViMD clean WER (North 11.6 %) is about twice the VIVOS level (6.25 %); the reason (longer clips, more proper
+  names?) is not established, so do not compare levels across the two datasets directly.
+- 100 speakers per region: CIs of the deltas are about ±3 points.
+
 ## Reproduce
 
 Full test set (main table):
@@ -336,6 +389,17 @@ env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/resul
   git-ignored `runs/` and do not republish it. The result files hold aggregates and hashes only; `intent_bench.py`
   refuses to write a result that contains any sentence text.
 
+Dialect × noise stage (ViMD test parquet files from Hugging Face, no token needed; the published run took about
+90 min on 3 CPU threads):
+
+```sh
+mkdir -p runs/dialect/data   # put the 14 ViMD `test-*.parquet` files here
+sh dialect/run.sh runs/dialect   # select, run (resumable), determinism recheck, aggregate -> runs/dialect/results.json
+```
+
+- `selection.json` and `scores.jsonl` hold per-recording IDs and hypotheses of ViMD (CC BY-NC-ND 4.0); keep them
+  under the git-ignored `runs/` and do not republish them. Only `results.json` (aggregates) is published.
+
 ## Third-party data and models
 
 | Item | Source | Version | License | In this repo |
@@ -349,10 +413,11 @@ env/bin/python intent/intent_bench.py --data data/intent --out runs/intent/resul
 | MASSIVE 1.1 vi-VN | [`AmazonScience/massive`](https://huggingface.co/datasets/AmazonScience/massive) | train split | CC BY 4.0 | No. Downloaded at run time |
 | XLM-R base | [`FacebookAI/xlm-roberta-base`](https://huggingface.co/FacebookAI/xlm-roberta-base) | as downloaded 2026-12-11 | MIT (model card) | No. Downloaded by `transformers`; the fine-tuned checkpoint is not published |
 | py-webrtcvad | [`webrtcvad-wheels`](https://pypi.org/project/webrtcvad-wheels/) | 2.0.14.post1 | MIT | No. Installed by pip |
+| ViMD | [`nguyendv02/ViMD_Dataset`](https://huggingface.co/datasets/nguyendv02/ViMD_Dataset), [arXiv 2410.03458](https://arxiv.org/abs/2410.03458) | test split | CC BY-NC-ND 4.0 (dataset card) | No. Downloaded by the user; only region × cell aggregates are published |
 
-Because VIVOS and Speech-MASSIVE are non-commercial, use these measurements for research only, and do not train commercial models on it.
+Because VIVOS, Speech-MASSIVE and ViMD are non-commercial, use these measurements for research only, and do not train commercial models on it.
 
 ## License
 
 Code: MIT, see [LICENSE](LICENSE). The aggregate result files are released under the same terms; it contains no
-VIVOS or Speech-MASSIVE audio or text. Third-party data, models and VAD packages keep their own licenses above.
+VIVOS, Speech-MASSIVE or ViMD audio or text. Third-party data, models and VAD packages keep their own licenses above.

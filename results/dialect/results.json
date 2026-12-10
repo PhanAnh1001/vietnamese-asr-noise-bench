@@ -1,0 +1,220 @@
+{
+  "model": "vinai/PhoWhisper-small",
+  "decode_options": {
+    "language": "vi",
+    "task": "transcribe"
+  },
+  "seed": 0,
+  "bootstrap": {
+    "resamples": 2000,
+    "unit": "speaker, within region, paired across cells"
+  },
+  "thresholds_pt": {
+    "checkpoint_min_gap": 3.0,
+    "widen_min": 2.0,
+    "equal_max": 1.0
+  },
+  "records_per_region": {
+    "North": 100,
+    "Central": 100,
+    "South": 100
+  },
+  "speakers_per_region": {
+    "North": 100,
+    "Central": 100,
+    "South": 100
+  },
+  "wer_table": {
+    "North": {
+      "clean": {
+        "wer_pct": 11.624605678233438,
+        "errors": 737,
+        "ref_words": 6340,
+        "ci95_pct": [
+          10.29625523068546,
+          13.125023127731687
+        ]
+      },
+      "pink_10db": {
+        "wer_pct": 16.261829652996845,
+        "errors": 1031,
+        "ref_words": 6340,
+        "ci95_pct": [
+          14.307016342412451,
+          18.358024940289113
+        ]
+      },
+      "pink_5db": {
+        "wer_pct": 23.154574132492115,
+        "errors": 1468,
+        "ref_words": 6340,
+        "ci95_pct": [
+          20.481519668400495,
+          25.978366017614672
+        ]
+      }
+    },
+    "Central": {
+      "clean": {
+        "wer_pct": 16.9987146529563,
+        "errors": 1058,
+        "ref_words": 6224,
+        "ci95_pct": [
+          14.739073961116611,
+          19.48982026554864
+        ]
+      },
+      "pink_10db": {
+        "wer_pct": 22.525706940874034,
+        "errors": 1402,
+        "ref_words": 6224,
+        "ci95_pct": [
+          19.772952879680332,
+          25.614878682688776
+        ]
+      },
+      "pink_5db": {
+        "wer_pct": 28.93637532133676,
+        "errors": 1801,
+        "ref_words": 6224,
+        "ci95_pct": [
+          25.721306477657997,
+          32.61209126520462
+        ]
+      }
+    },
+    "South": {
+      "clean": {
+        "wer_pct": 14.028553693358162,
+        "errors": 904,
+        "ref_words": 6444,
+        "ci95_pct": [
+          12.408026965856669,
+          15.725500030101824
+        ]
+      },
+      "pink_10db": {
+        "wer_pct": 17.380509000620734,
+        "errors": 1120,
+        "ref_words": 6444,
+        "ci95_pct": [
+          15.695717916317635,
+          19.29654260537763
+        ]
+      },
+      "pink_5db": {
+        "wer_pct": 23.587833643699565,
+        "errors": 1520,
+        "ref_words": 6444,
+        "ci95_pct": [
+          21.40220435078396,
+          26.06402419320027
+        ]
+      }
+    }
+  },
+  "checkpoint": {
+    "central_minus_north_clean_pt": 5.37410897472286,
+    "passed": true,
+    "paper_phowhisper_base_pt": 9.2
+  },
+  "gaps": {
+    "Central-North": {
+      "clean": {
+        "gap_pt": 5.37410897472286,
+        "gap_ci95_pt": [
+          2.774485457995129,
+          8.131545048153148
+        ]
+      },
+      "pink_10db": {
+        "gap_pt": 6.26387728787719,
+        "gap_ci95_pt": [
+          2.803265202150341,
+          9.979634731368733
+        ],
+        "delta_vs_clean_pt": 0.8897683131543292,
+        "delta_ci95_pt": [
+          -1.186702345645506,
+          2.8909890466655552
+        ],
+        "verdict": "equal"
+      },
+      "pink_5db": {
+        "gap_pt": 5.781801188844646,
+        "gap_ci95_pt": [
+          1.4029974847985103,
+          10.32654468543331
+        ],
+        "delta_vs_clean_pt": 0.407692214121786,
+        "delta_ci95_pt": [
+          -2.8508895656779387,
+          3.601735094654443
+        ],
+        "verdict": "equal"
+      }
+    },
+    "South-North": {
+      "clean": {
+        "gap_pt": 2.4039480151247243,
+        "gap_ci95_pt": [
+          0.30840987411226617,
+          4.586427466846183
+        ]
+      },
+      "pink_10db": {
+        "gap_pt": 1.118679347623889,
+        "gap_ci95_pt": [
+          -1.4656885943962479,
+          3.8782350424070247
+        ],
+        "delta_vs_clean_pt": -1.2852686675008353,
+        "delta_ci95_pt": [
+          -3.0152524863410877,
+          0.3878592037383167
+        ],
+        "verdict": "unclear"
+      },
+      "pink_5db": {
+        "gap_pt": 0.4332595112074493,
+        "gap_ci95_pt": [
+          -2.9798089950435713,
+          4.021880574267889
+        ],
+        "delta_vs_clean_pt": -1.970688503917275,
+        "delta_ci95_pt": [
+          -4.817541939053392,
+          0.808733638938395
+        ],
+        "verdict": "unclear"
+      }
+    }
+  },
+  "run": {
+    "determinism_checked": 10,
+    "determinism_identical": 10,
+    "main_run_seconds": 5329,
+    "total_seconds": 5393,
+    "records": 300,
+    "clean_audio_hours": 1.5469317857536533,
+    "pool": {
+      "North": {
+        "available": 783,
+        "over_30s": 24
+      },
+      "Central": {
+        "available": 623,
+        "over_30s": 14
+      },
+      "South": {
+        "available": 620,
+        "over_30s": 26
+      }
+    },
+    "pool_records": 2026,
+    "max_seconds": 30.0,
+    "threads": 3,
+    "device": "cpu",
+    "machine": "m4"
+  }
+}
